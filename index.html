@@ -230,6 +230,18 @@ header .brandmark svg{width:100%;height:100%;display:block;object-fit:cover}
 .specband.band-detail-selected .specbar{box-shadow:0 0 19px #c27bff,0 0 9px #65e8ff}
 #selected-band-info{margin-top:16px;border-color:#a96dff;background:linear-gradient(120deg,#231a3e,#122c3a)}
 #wsprpage .command-panel{margin:12px 0;background:transparent;border:0;padding:0}#wsprpage .spotcontrols{margin-top:16px}#wsprpage .live-table-scroll{overflow-x:auto}#wsprpage .spotfilters{display:flex;flex-wrap:wrap;gap:8px}#wsprpage .spotfilters>*{flex:1 1 135px;min-height:44px}#wspr-show-map{margin-top:15px}
+/* Shack Command layout */
+#shackcommand .shack-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#shackcommand .shack-metrics .wxitem{min-width:0;padding:12px;display:flex;flex-direction:column;gap:6px}
+#shackcommand .shack-metrics b{font-size:clamp(15px,1.45vw,24px);overflow-wrap:anywhere}
+#shackcommand .shack-toolbar{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px;margin:12px 0}
+#shack-status[data-state="online"]{background:#103b2b;color:#8cf7b5;border:1px solid #4aa979}
+#shack-status[data-state="offline"]{background:#421d2c;color:#ffb0bd;border:1px solid #ad5465}
+#shack-status[data-state="connecting"]{background:#3a3021;color:#f9d48a;border:1px solid #977536}
+#shackcommand progress{width:100%;height:8px;accent-color:#6be99b}
+#shackcommand iframe{width:100%;height:clamp(450px,75vh,1000px);border:1px solid #544477;border-radius:10px;background:#111912}
+#shackcommand [hidden]{display:none!important}
+@media(min-width:1050px){#shackcommand .shack-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -260,20 +272,21 @@ header .brandmark svg{width:100%;height:100%;display:block;object-fit:cover}
 <section class="page" id="logger"><div class="card"><h2>✍️ Smart POTA logger</h2><div class="two"><div><label for="call">Callsign</label><input id="call" placeholder="K7ABC" autocapitalize="characters" autocomplete="off"></div><div><label for="theirpark">Their park (P2P)</label><input id="theirpark" placeholder="US-1234" autocapitalize="characters"></div></div><div id="lookup" class="note" style="margin-top:8px">Enter a callsign. POTA spots lookup is optional and requires connectivity.</div><div id="dupe" class="alert hidden"></div><div class="two"><div><label for="band">Band</label><select id="band"><option>80m</option><option>60m</option><option>40m</option><option>30m</option><option selected>20m</option><option>17m</option><option>15m</option><option>12m</option><option>10m</option><option>6m</option></select></div><div><label for="mode">Mode</label><select id="mode"><option>SSB</option><option>CW</option><option>FT8</option><option>FT4</option><option>AM</option><option>FM</option><option>RTTY</option><option>OTHER</option></select></div></div><div class="two"><div><label for="freq">Frequency (MHz)</label><input id="freq" type="number" step="0.001" placeholder="14.244"></div><div><label for="rst">RST sent / received</label><input id="rst" placeholder="59 / 59" value="59 / 59"></div></div><button id="log" style="width:100%;margin-top:14px">+ Log QSO</button><div id="logmsg" class="note" style="margin-top:8px"></div></div>
 <div class="card"><div class="row"><h2>📒 Saved contacts</h2><span class="pill" id="total">0 total</span></div><div style="overflow-x:auto"><table><thead><tr><th>UTC</th><th>Call</th><th>Band</th><th>Mode</th><th>P2P</th><th></th></tr></thead><tbody id="entries"></tbody></table></div><div class="row wrap" style="margin-top:13px"><button id="export">⬇ Export ADIF</button><button id="exportcsv" class="secondary">Export CSV</button></div><p class="note">Contacts are saved locally on this device. Export and back up regularly; clearing browser data can erase the log.</p></div></section>
 <section class="page" id="shackcommand">
-<div class="card"><div class="section-kicker">◈ PRIVATE STATION TELEMETRY</div><h2>Shack Command</h2>
+<div class="card shack-panel"><div class="section-kicker">◈ PRIVATE STATION TELEMETRY</div><h2>Shack Command</h2>
 <p class="note">Optional connection to your own Atlas server. Field tools continue to work without it.</p>
-<div class="row wrap"><span id="shack-status" class="pill" role="status">Not configured</span><button id="shack-refresh" type="button">Refresh status</button><button id="shack-open-atlas" type="button" class="secondary" disabled>Open Contact Atlas</button></div>
-<p class="note" id="shack-detail">Set your Atlas HTTPS address in Settings.</p>
-<div class="two"><div class="wxitem"><span class="muted">Lifetime contacts</span><b id="shack-contacts">—</b></div>
+<div class="shack-toolbar"><span id="shack-status" class="pill" role="status" data-state="idle">Not configured</span><button id="shack-refresh" type="button">Refresh status</button><button id="shack-open-atlas" type="button" class="secondary" disabled>Open Contact Atlas</button></div>
+<p class="note" id="shack-detail">Set your Atlas HTTPS address in Settings.</p><p class="note">Updates every 30 seconds while this tab is visible.</p>
+<div class="shack-metrics"><div class="wxitem"><span class="muted">Lifetime contacts</span><b id="shack-contacts">—</b></div>
 <div class="wxitem"><span class="muted">CPU temperature</span><b id="shack-temperature">—</b></div>
-<div class="wxitem"><span class="muted">RAM usage</span><b id="shack-ram">—</b></div>
-<div class="wxitem"><span class="muted">Storage usage</span><b id="shack-storage">—</b></div>
+<div class="wxitem"><span class="muted">RAM usage</span><b id="shack-ram">—</b><progress id="shack-ram-bar" max="100" value="0" aria-label="RAM usage" hidden></progress></div>
+<div class="wxitem"><span class="muted">Storage usage</span><b id="shack-storage">—</b><progress id="shack-storage-bar" max="100" value="0" aria-label="Storage usage" hidden></progress></div>
 <div class="wxitem"><span class="muted">CPU load average</span><b id="shack-load">—</b></div>
 <div class="wxitem"><span class="muted">Uptime</span><b id="shack-uptime">—</b></div>
 <div class="wxitem"><span class="muted">Backup timer</span><b id="shack-backup">—</b></div>
 <div class="wxitem"><span class="muted">Sync timer</span><b id="shack-sync">—</b></div>
 <div class="wxitem"><span class="muted">Power / throttling</span><b id="shack-power">—</b></div>
-<div class="wxitem"><span class="muted">Atlas service</span><b id="shack-atlas">—</b></div></div></div></section>
+<div class="wxitem"><span class="muted">Atlas service</span><b id="shack-atlas">—</b></div></div></div>
+<div class="card shack-panel"><div class="section-kicker">◈ LIFETIME RADIO HISTORY</div><h2>Contact Atlas</h2><p class="note">Load your existing interactive map, filters and contact statistics directly inside RF Ranger. Requires your private Atlas connection.</p><div class="shack-toolbar"><button id="shack-embed" type="button" disabled>Load Contact Atlas</button><button id="shack-hide-atlas" type="button" class="secondary" hidden>Close map</button></div><p id="shack-frame-note" class="note" role="status">If the embedded view is blocked by your browser, use Open Contact Atlas above.</p><iframe id="shack-frame" title="Private Contact Atlas" referrerpolicy="no-referrer" hidden></iframe></div></section>
 <footer>RF Ranger • v0.7.2 CONTROL RESTORE • NOAA live data requires internet • GPS requires HTTPS and location permission.</footer>
 <dialog id="station-setup" style="background:#19162c;color:#f7f2ff;border:1px solid #9a5cff;border-radius:16px;width:min(92vw,440px)"><form id="station-form"><h2>Welcome to RF Ranger</h2><p>Enter your callsign to personalize your station and My WSPR reports.</p><label for="station-input">Your callsign</label><input id="station-input" maxlength="15" required pattern="[A-Za-z0-9\/]{3,15}" autocomplete="off" autocapitalize="characters" placeholder="K7ABC"><p id="station-error" role="alert"></p><button type="submit">Save callsign</button> <button type="button" id="station-gps">Save &amp; enable GPS</button><p class="note">Your callsign, settings and logs stay in this browser. GPS permission is optional.</p></form></dialog>
 <section id="app-settings" hidden style="margin:18px 12px;padding:20px;background:#19162c;border:1px solid #9a5cff;border-radius:16px"><h2 style="color:#78eaff">⚙ RF Ranger settings</h2><p>Map display, GPS and field operation preferences</p><p>Your callsign: <strong id="settings-station"></strong> <button type="button" id="edit-station">Change callsign</button></p><p><button type="button" id="settings-gps" onclick="document.getElementById('gps').click()">Refresh GPS position</button> <button type="button" onclick="document.getElementById('refresh').click()">Refresh NOAA data</button> <button type="button" onclick="document.getElementById('app-settings').hidden=true">Close settings</button></p><h3>Station location</h3>
@@ -600,18 +613,18 @@ let shackRequest=0,shackController=null;
 function atlasOrigin(value){
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&u.pathname==='/'&&!u.search&&!u.hash?u.origin:null;}catch(e){return null;}
 }
-function clearShackMetrics(){shackFields.forEach(k=>$('shack-'+k).textContent='—');}
-function setShackStatus(status,detail){$('shack-status').textContent=status;$('shack-detail').textContent=detail;}
+function clearShackMetrics(){shackFields.forEach(k=>$('shack-'+k).textContent='—');['ram','storage'].forEach(k=>{$('shack-'+k+'-bar').hidden=true;});}
+function setShackStatus(status,detail){const badge=$('shack-status');badge.textContent=status;badge.dataset.state=status==='Online'?'online':status==='Not configured'?'idle':status==='Connecting…'?'connecting':'offline';$('shack-detail').textContent=detail;}
 function formatUptime(v){if(typeof v!=='number'||!Number.isFinite(v)||v<0)return '—';let m=Math.floor(v/60);return Math.floor(m/1440)+'d '+Math.floor(m%1440/60)+'h '+m%60+'m';}
 function safeMetric(v,suffix=''){return (typeof v==='string'||(typeof v==='number'&&Number.isFinite(v)))?String(v)+suffix:'—';}
 async function refreshShack(){
   const req=++shackRequest;
   if(shackController)shackController.abort();
   const origin=atlasOrigin(settings.atlasUrl);
-  clearShackMetrics();$('shack-open-atlas').disabled=!origin;
-  if(!origin){setShackStatus('Not configured','Set your Atlas HTTPS address in Settings.');return;}
+  $('shack-open-atlas').disabled=!origin;$('shack-embed').disabled=!origin;
+  if(!origin){clearShackMetrics();setShackStatus('Not configured','Set your Atlas HTTPS address in Settings.');return;}
   const ctl=new AbortController();shackController=ctl;
-  setShackStatus('Connecting…','Requesting private Atlas status.');
+  if($('shack-status').dataset.state!=='online')setShackStatus('Connecting…','Requesting private Atlas status.');
   const timer=setTimeout(()=>ctl.abort(),10000);
   try{
     const res=await fetch(origin+'/api/status',{signal:ctl.signal,cache:'no-store',credentials:'omit'});
@@ -624,18 +637,25 @@ async function refreshShack(){
     const raw=typeof d.throttled==='string'?d.throttled.match(/0x[0-9a-f]+/i):null;
     const flags=raw?parseInt(raw[0],16):null;
     const values={contacts:safeMetric(d.contacts),temperature:temp!==null?temp.toFixed(1)+' °C / '+(temp*1.8+32).toFixed(1)+' °F':'—',ram:safeMetric(d.ram_percent,'%'),storage:safeMetric(d.storage_percent,'%'),load:safeMetric(d.cpu_load),uptime:formatUptime(d.uptime_seconds),backup:safeMetric(d.backup_timer),sync:safeMetric(d.sync_timer),power:flags===null?'Unknown':(flags&15)?'Current warning':(flags&0xf0000)?'Historical warning':'No warning',atlas:safeMetric(d.atlas)};
-    shackFields.forEach(k=>$('shack-'+k).textContent=values[k]);
+    shackFields.forEach(k=>$('shack-'+k).textContent=values[k]);for(const [k,v] of [['ram',d.ram_percent],['storage',d.storage_percent]]){const bar=$('shack-'+k+'-bar');bar.hidden=typeof v!=='number'||!Number.isFinite(v)||v<0||v>100;if(!bar.hidden)bar.value=v;}
     setShackStatus(d.server==='ONLINE'?'Online':safeMetric(d.server),'Last update: '+new Date().toLocaleTimeString());
   }catch(e){if(req===shackRequest){clearShackMetrics();setShackStatus('Unavailable','Check Tailscale, Atlas address, server and browser network permission. Other RF Ranger tools are unaffected.');}}
   finally{clearTimeout(timer);}
 }
 $('shack-url').value=atlasOrigin(settings.atlasUrl)||'';
-$('shack-save').onclick=()=>{const origin=atlasOrigin($('shack-url').value.trim());if(!origin){$('shack-config-message').textContent='Enter a valid HTTPS base address without a path or login details.';return;}settings.atlasUrl=origin;saveSettings();$('shack-url').value=origin;$('shack-config-message').textContent='Atlas address saved on this device.';refreshShack();};
-$('shack-clear').onclick=()=>{delete settings.atlasUrl;saveSettings();$('shack-url').value='';$('shack-config-message').textContent='Atlas disconnected on this device.';refreshShack();};
+$('shack-save').onclick=()=>{const origin=atlasOrigin($('shack-url').value.trim());if(!origin){$('shack-config-message').textContent='Enter a valid HTTPS base address without a path or login details.';return;}if(settings.atlasUrl!==origin){closeShackFrame();clearShackMetrics();setShackStatus('Connecting…','Requesting private Atlas status.');}settings.atlasUrl=origin;saveSettings();$('shack-url').value=origin;$('shack-config-message').textContent='Atlas address saved on this device.';refreshShack();};
+$('shack-clear').onclick=()=>{closeShackFrame();delete settings.atlasUrl;saveSettings();$('shack-url').value='';$('shack-config-message').textContent='Atlas disconnected on this device.';refreshShack();};
 $('shack-refresh').onclick=refreshShack;
 $('shack-open-atlas').onclick=()=>{let u=atlasOrigin(settings.atlasUrl);if(u)window.open(u,'_blank','noopener,noreferrer');};
 document.querySelector('[data-tab="shackcommand"]').addEventListener('click',refreshShack);
 $('shack-open-atlas').disabled=!atlasOrigin(settings.atlasUrl);
+$('shack-embed').disabled=!atlasOrigin(settings.atlasUrl);
+function closeShackFrame(){const f=$('shack-frame');f.hidden=true;f.removeAttribute('src');$('shack-hide-atlas').hidden=true;$('shack-embed').textContent='Load Contact Atlas';}
+$('shack-embed').onclick=()=>{const u=atlasOrigin(settings.atlasUrl);if(!u)return;const f=$('shack-frame');f.src=u+'/';f.hidden=false;$('shack-hide-atlas').hidden=false;$('shack-embed').textContent='Reload Contact Atlas';};
+$('shack-hide-atlas').onclick=closeShackFrame;
+function shackVisible(){return !document.hidden&&$('shackcommand').classList.contains('active');}
+setInterval(()=>{if(shackVisible()&&atlasOrigin(settings.atlasUrl))refreshShack();},30000);
+document.addEventListener('visibilitychange',()=>{if(shackVisible()&&atlasOrigin(settings.atlasUrl))refreshShack();});
 
 if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});}
 </script>

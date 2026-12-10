@@ -262,7 +262,7 @@ header .brandmark svg{width:100%;height:100%;display:block;object-fit:cover}
 <section class="page" id="shackcommand">
 <div class="card"><div class="section-kicker">◈ PRIVATE STATION TELEMETRY</div><h2>Shack Command</h2>
 <p class="note">Optional connection to your own Atlas server. Field tools continue to work without it.</p>
-<div class="row wrap"><span id="shack-status" class="pill" role="status">Not configured</span><button id="shack-refresh" type="button">Refresh status</button><button id="shack-atlas" type="button" class="secondary" disabled>Open Contact Atlas</button></div>
+<div class="row wrap"><span id="shack-status" class="pill" role="status">Not configured</span><button id="shack-refresh" type="button">Refresh status</button><button id="shack-open-atlas" type="button" class="secondary" disabled>Open Contact Atlas</button></div>
 <p class="note" id="shack-detail">Set your Atlas HTTPS address in Settings.</p>
 <div class="two"><div class="wxitem"><span class="muted">Lifetime contacts</span><b id="shack-contacts">—</b></div>
 <div class="wxitem"><span class="muted">CPU temperature</span><b id="shack-temperature">—</b></div>
@@ -608,7 +608,7 @@ async function refreshShack(){
   const req=++shackRequest;
   if(shackController)shackController.abort();
   const origin=atlasOrigin(settings.atlasUrl);
-  clearShackMetrics();$('shack-atlas').disabled=!origin;
+  clearShackMetrics();$('shack-open-atlas').disabled=!origin;
   if(!origin){setShackStatus('Not configured','Set your Atlas HTTPS address in Settings.');return;}
   const ctl=new AbortController();shackController=ctl;
   setShackStatus('Connecting…','Requesting private Atlas status.');
@@ -633,9 +633,9 @@ $('shack-url').value=atlasOrigin(settings.atlasUrl)||'';
 $('shack-save').onclick=()=>{const origin=atlasOrigin($('shack-url').value.trim());if(!origin){$('shack-config-message').textContent='Enter a valid HTTPS base address without a path or login details.';return;}settings.atlasUrl=origin;saveSettings();$('shack-url').value=origin;$('shack-config-message').textContent='Atlas address saved on this device.';refreshShack();};
 $('shack-clear').onclick=()=>{delete settings.atlasUrl;saveSettings();$('shack-url').value='';$('shack-config-message').textContent='Atlas disconnected on this device.';refreshShack();};
 $('shack-refresh').onclick=refreshShack;
-$('shack-atlas').onclick=()=>{let u=atlasOrigin(settings.atlasUrl);if(u)window.open(u,'_blank','noopener,noreferrer');};
+$('shack-open-atlas').onclick=()=>{let u=atlasOrigin(settings.atlasUrl);if(u)window.open(u,'_blank','noopener,noreferrer');};
 document.querySelector('[data-tab="shackcommand"]').addEventListener('click',refreshShack);
-$('shack-atlas').disabled=!atlasOrigin(settings.atlasUrl);
+$('shack-open-atlas').disabled=!atlasOrigin(settings.atlasUrl);
 
 if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});}
 </script>
